@@ -29,6 +29,7 @@ x-couch: &couch
     interval: 5s
     timeout: 5s
     retries: 40
+
 services:
   postgres:
     image: postgres:17
@@ -46,19 +47,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 40
+
   cass1:
     <<: *cass
     volumes: ["cas1:/var/lib/cassandra"]
+
   cass2:
     <<: *cass
     depends_on:
       cass1: {condition: service_healthy}
     volumes: ["cas2:/var/lib/cassandra"]
+
   cass3:
     <<: *cass
     depends_on:
       cass2: {condition: service_healthy}
     volumes: ["cas3:/var/lib/cassandra"]
+
   couch1:
     <<: *couch
     hostname: couch1.local
@@ -70,6 +75,7 @@ services:
       NODENAME: couch1.local
     volumes:
       - doc1:/opt/couchdb/data
+
   couch2:
     <<: *couch
     hostname: couch2.local
@@ -81,6 +87,7 @@ services:
       NODENAME: couch2.local
     volumes:
       - doc2:/opt/couchdb/data
+
   couch3:
     <<: *couch
     hostname: couch3.local
@@ -92,21 +99,31 @@ services:
       NODENAME: couch3.local
     volumes:
       - doc3:/opt/couchdb/data
+
+  couch-init:
+    build: {context: ., dockerfile: Dockerfile.lab}
+    command: ["python", "scripts/init.py", "couch"]
+    depends_on:
+      couch1: {condition: service_healthy}
+      couch2: {condition: service_healthy}
+      couch3: {condition: service_healthy}
+
   lab:
     build: {context: ., dockerfile: Dockerfile.lab}
+    command: ["python", "scripts/init.py", "cassandra"]
     environment:
       API_URL: http://api:8080
     depends_on:
       cass3: {condition: service_healthy}
-      couch1: {condition: service_healthy}
-      couch2: {condition: service_healthy}
-      couch3: {condition: service_healthy}
+      couch-init: {condition: service_completed_successfully}
+
   api:
     build: .
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       lab: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
+
 volumes:
   pg: {}
   cas1: {}

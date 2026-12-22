@@ -1,6 +1,6 @@
 """Initialise only the isolated demonstration clusters. Existing configurations survive restarts."""
 from pathlib import Path
-import base64, json, os, time
+import argparse, base64, json, os, time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -62,5 +62,10 @@ def cassandra():
         print([(h.address,h.datacenter,h.is_up) for h in cluster.metadata.all_hosts()])
 
 if __name__=='__main__':
-    couch()
-    cassandra()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('database', nargs='?', choices=['all', 'couch', 'cassandra'], default='all')
+    database = parser.parse_args().database
+    if database in ('all', 'couch'):
+        couch()
+    if database in ('all', 'cassandra'):
+        cassandra()

@@ -1,0 +1,54 @@
+Сводка проверки запуска Docker Compose, 22.12.2026.
+
+Исходная диагностика error.log:
+  Apache CouchDB has started on http://any:5984/
+  GET /_up 200 ok
+  database_does_not_exist для _users
+  SIGTERM received - shutting down
+
+До исправления lab оставался Created, CouchDB состоял из отдельных узлов.
+lab зависел от готовности cass3, поэтому инициализация CouchDB ожидала Cassandra.
+Ручной вызов couch() успешно создал кластер и базы на существующих томах.
+
+Проверка обоих файлов конфигурации:
+  docker compose -f compose.yaml config -q
+  docker compose -f docker-compose.yaml config -q
+  Оба завершились с кодом 0.
+
+Чистый тестовый проект с новыми томами:
+  docker compose -p monitoring_couch_check_20261222 -f compose.yaml up -d --build couch-init
+  couch1, couch2, couch3: healthy
+  couch-init: Exited (0)
+  Cassandra, PostgreSQL и API в этом проекте не запускались.
+
+Проверки HTTP через Python urllib из временного контейнера couch-init:
+  На каждом узле проверены /_membership, /_all_dbs, /configs,
+  /configs/_all_docs и /configs/_shards.
+  Проверено совпадение обоих списков membership с тремя ожидаемыми узлами,
+  наличие _users, _replicator, _global_changes и configs,
+  число документов 7, q=4, n=3 и три ожидаемые реплики каждого из 4 шардов.
+
+Вывод проверки:
+couch1: membership=3, system databases present, configs=7, q=4, n=3 OK
+couch2: membership=3, system databases present, configs=7, q=4, n=3 OK
+couch3: membership=3, system databases present, configs=7, q=4, n=3 OK
+Repeated initialization preserves existing document and revision: OK
+COUCH STARTUP OK (no Cassandra containers)
+
+Повторная инициализация вызвала couch() и сравнила весь документ
+/configs/sensor:101, включая _rev, до и после вызова: совпадает.
+В журналах трёх узлов за последнюю минуту после настройки нет
+[error] и database_does_not_exist.
+
+Основной проект monitoring после применения изменений:
+  docker compose -f compose.yaml up -d lab api
+  postgres, cass1, cass2, cass3, couch1, couch2, couch3: healthy
+  couch-init, lab: Exited (0)
+  api: Up, 127.0.0.1:8080->8080/tcp
+
+Проверка GET через urllib из временного контейнера lab:
+API OK: /sensors returned 7 sensors; /configs/101 returned sensor:101
+
+Тестовый проект monitoring_couch_check_20261222 удалён вместе с его тестовыми
+томами. Основной проект оставлен работающим, его тома сохранены.
+Сценарии отказа узлов в рамках этой проверки не выполнялись.
