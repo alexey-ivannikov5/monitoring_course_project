@@ -1,0 +1,17 @@
+digraph A {
+graph [rankdir=TB, bgcolor="white", nodesep=.22,ranksep=.46,pad=.12]
+node [fontname="DejaVu Sans", fontsize=12,style="filled,rounded",shape=box,color="#417080",fillcolor="#edf5f6",margin="0.14,0.10"]
+edge [color="#36596f",arrowsize=.7,fontname="DejaVu Sans",fontsize=11]
+G[label="Генератор\nизмерений"]
+O[label="Оператор и\nадминистратор"]
+A[label="Приложение Spring Boot\nпроверка правил и запись",fillcolor="#18495d",fontcolor=white]
+P[label="PostgreSQL\nреестр и инциденты"]
+C[label="CouchDB\nправила датчиков"]
+K[label="Cassandra\nистория измерений"]
+{rank=same;G;O}
+G->A [label=" POST"]
+O->A [label=" REST"]
+A->P [label=" JDBC"]
+A->C [label=" HTTP"]
+A->K [label=" CQL"]
+}

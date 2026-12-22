@@ -1,0 +1,5 @@
+[INFO] Compiling 4 source files with javac [debug parameters release 21] to target/classes
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in ru.monitor.PolicyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

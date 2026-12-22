@@ -1,0 +1,2 @@
+FROM couchdb:3.5.4
+COPY --chown=couchdb:couchdb couchdb/cluster.ini /opt/couchdb/etc/local.d/20-cluster.ini

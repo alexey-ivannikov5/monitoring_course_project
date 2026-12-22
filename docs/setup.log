@@ -1,0 +1,6 @@
+{'all_nodes': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1'], 'cluster_nodes': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1']}
+{'q': 4, 'n': 3, 'w': 2, 'r': 2}
+{'shards': {'00000000-3fffffff': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1'], '40000000-7fffffff': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1'], '80000000-bfffffff': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1'], 'c0000000-ffffffff': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1']}}
+{'range': '80000000-bfffffff', 'nodes': ['couchdb1@127.0.0.1', 'couchdb2@127.0.0.1', 'couchdb3@127.0.0.1']}
+configs: 7
+[('127.0.0.1', 'dc1', True), ('127.0.0.3', 'dc1', True), ('127.0.0.2', 'dc1', True)]

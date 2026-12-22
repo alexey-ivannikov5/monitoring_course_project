@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+WORKDIR /work
+RUN pip install --no-cache-dir cassandra-driver==3.29.2 psycopg2-binary==2.9.10
+COPY scripts scripts
+COPY couchdb couchdb
+COPY cassandra cassandra
+ENV PYTHONUNBUFFERED=1
+CMD ["python","scripts/init.py"]

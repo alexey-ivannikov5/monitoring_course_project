@@ -1,0 +1,8 @@
+down lab02 2026-12-21T11:21:01.881205+00:00
+replicas: ['127.0.0.1', '127.0.0.2', '127.0.0.3']
+read ONE OK 8.07 ms Row(payload='initial')
+write ONE OK 4.2 ms None
+read QUORUM OK 4.49 ms Row(payload='initial')
+write QUORUM OK 6.13 ms None
+read ALL UNAVAILABLE 8.91 ms Error from server: code=1000 [Unavailable exception] message="Cannot achieve consistency level ALL" info={'consistency': 'ALL', 'required_replicas': 3, 'alive_replicas': 2}
+write ALL UNAVAILABLE 6.62 ms Error from server: code=1000 [Unavailable exception] message="Cannot achieve consistency level ALL" info={'consistency': 'ALL', 'required_replicas': 3, 'alive_replicas': 2}

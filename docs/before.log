@@ -1,0 +1,27 @@
+before lab02 2026-12-21T11:20:41.512544+00:00
+replicas: ['127.0.0.1', '127.0.0.2', '127.0.0.3']
+read ONE OK 4.68 ms Row(payload='initial')
+write ONE OK 3.13 ms None
+read QUORUM OK 16.0 ms Row(payload='initial')
+trace: 8e7229a0-fd30-11f1-8b6b-ff310baa07e9
+127.0.0.3 Parsing SELECT payload FROM probes WHERE experiment='lab02'
+127.0.0.3 Preparing statement
+127.0.0.3 reading digest from /127.0.0.1:7000
+127.0.0.3 Executing single-partition query on probes
+127.0.0.3 Acquiring sstable references
+127.0.0.3 Merging memtable contents
+127.0.0.3 Sending READ_REQ message to /127.0.0.1:7000 message size 97 bytes
+127.0.0.3 Read 1 live rows and 0 tombstone cells
+127.0.0.1 READ_REQ message received from /127.0.0.3:7000
+127.0.0.1 Executing single-partition query on probes
+127.0.0.1 Acquiring sstable references
+127.0.0.1 Merging memtable contents
+127.0.0.1 Read 1 live rows and 0 tombstone cells
+127.0.0.1 Enqueuing response to /127.0.0.3:7000
+127.0.0.1 Sending READ_RSP message to /127.0.0.3:7000 message size 50 bytes
+127.0.0.3 READ_RSP message received from /127.0.0.1:7000
+127.0.0.3 Processing response from /127.0.0.1:7000
+127.0.0.3 speculating read retry on Full(/127.0.0.2:7000,(7069691747503192256,7523211331941024992])
+write QUORUM OK 4.13 ms None
+read ALL OK 5.66 ms Row(payload='initial')
+write ALL OK 4.68 ms None

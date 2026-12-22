@@ -1,0 +1,5 @@
+{"all_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1","couchdb3@127.0.0.1"],"cluster_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1","couchdb3@127.0.0.1"]}
+{"all_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1"],"cluster_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1","couchdb3@127.0.0.1"]}
+{"_id":"sensor:101","_rev":"2-6e9974f4dca60b816eeb41e396646d0f","type":"temperature","intervalSeconds":10,"limits":{"max":35}}
+{"all_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1","couchdb3@127.0.0.1"],"cluster_nodes":["couchdb1@127.0.0.1","couchdb2@127.0.0.1","couchdb3@127.0.0.1"]}
+{"_id":"sensor:101","_rev":"2-6e9974f4dca60b816eeb41e396646d0f","type":"temperature","intervalSeconds":10,"limits":{"max":35}}

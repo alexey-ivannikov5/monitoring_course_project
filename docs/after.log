@@ -1,0 +1,9 @@
+after lab02 2026-12-21T11:21:32.225881+00:00
+replicas: ['127.0.0.1', '127.0.0.2', '127.0.0.3']
+read ONE OK 4.04 ms Row(payload='initial')
+write ONE OK 3.3 ms None
+read QUORUM OK 10.6 ms Row(payload='initial')
+write QUORUM OK 6.25 ms None
+read ALL OK 3.9 ms Row(payload='initial')
+write ALL OK 4.47 ms None
+ALL read of QUORUM write made during outage: Row(payload='down')

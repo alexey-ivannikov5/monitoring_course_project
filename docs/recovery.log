@@ -1,0 +1,8 @@
+GET /configs/102 200 {'_id': 'sensor:102', '_rev': '1-8d360cb6710593923c3ee706aa418b86', 'type': 'humidity', 'intervalSeconds': 10, 'limits': {'min': 20, 'max': 75}}
+POST /readings 503 Хранилище недоступно. Повторите тот же запрос.
+GET /readings?sensorId=102&from=2026-12-21T12:10:00Z&to=2026-12-21T12:11:00Z 200 [{'sensorId': 102, 'at': '2026-12-21T12:10:00Z', 'value': 17, 'rev': '1-8d360cb6710593923c3ee706aa418b86', 'rule': 'BELOW', 'threshold': 20, 'triggered': True}]
+PUT /configs/102 200 {'ok': True, 'id': 'sensor:102', 'rev': '2-499c0112d2344d016997d6a24bf91562'}
+POST /readings 200 {'reading': {'sensorId': 102, 'at': '2026-12-21T12:10:00Z', 'value': 17, 'rev': '1-8d360cb6710593923c3ee706aa418b86', 'rule': 'BELOW', 'threshold': 20, 'triggered': True}, 'repeated': True, 'newIncidentId': 16}
+POST /readings 200 {'reading': {'sensorId': 102, 'at': '2026-12-21T12:10:00Z', 'value': 17, 'rev': '1-8d360cb6710593923c3ee706aa418b86', 'rule': 'BELOW', 'threshold': 20, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+RECOVERY OK, threshold 20, one incident
+PUT /configs/102 200 {'ok': True, 'id': 'sensor:102', 'rev': '3-1097563b8cc8bdeab09e20bc41d18e48'}

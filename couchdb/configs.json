@@ -1,0 +1,9 @@
+[
+  {"_id":"sensor:101","type":"temperature","intervalSeconds":10,"limits":{"max":35}},
+  {"_id":"sensor:102","type":"humidity","intervalSeconds":10,"limits":{"min":20,"max":75}},
+  {"_id":"sensor:103","type":"water_leak","intervalSeconds":10,"alarm":{"triggerValue":1}},
+  {"_id":"sensor:104","type":"temperature","intervalSeconds":10,"limits":{"max":35}},
+  {"_id":"sensor:105","type":"smoke","intervalSeconds":10,"alarm":{"triggerValue":1}},
+  {"_id":"sensor:106","type":"temperature","intervalSeconds":10,"limits":{"max":35}},
+  {"_id":"sensor:107","type":"humidity","intervalSeconds":10,"limits":{"min":20,"max":75}}
+]

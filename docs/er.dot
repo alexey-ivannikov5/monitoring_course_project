@@ -1,0 +1,14 @@
+digraph E {
+graph [rankdir=TB, bgcolor="white", nodesep=.5,ranksep=.46,pad=.14]
+node [fontname="DejaVu Sans", fontsize=12,shape=record,style="filled",color="#417080",fillcolor="#f3f8fa",margin=".13,.07"]
+edge [color="#36596f",dir=both,arrowtail=teetee,arrowhead=crowodot,arrowsize=.75]
+b[label="{buildings|PK id\lname, address\l}"]
+r[label="{rooms|PK id\lFK building_id\lcode\l}"]
+t[label="{sensor_types|PK id\lcode, name, unit\l}"]
+s[label="{sensors|PK id\lFK room_id, type_id\lserial_number, active\l}"]
+u[label="{users|PK id\llogin, role\ldisplay_name\l}"]
+i[label="{incidents|PK id\lFK sensor_id, resolved_by\lobserved_at, resolved_at\lmeasured_value, rule\lthreshold, config_rev\l}"]
+{rank=same;r;t}
+{rank=same;s;u}
+b->r;r->s;t->s;s->i;u->i [arrowtail=teeodot]
+}

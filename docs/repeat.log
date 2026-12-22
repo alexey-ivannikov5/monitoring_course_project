@@ -1,0 +1,17 @@
+GET /sensors 200 8
+GET /configs/101 200 {'_id': 'sensor:101', '_rev': '3-18d2888719222c5304a1f756092bf6f4', 'type': 'temperature', 'intervalSeconds': 10, 'limits': {'max': 35}}
+PUT /configs/101 200 {'ok': True, 'id': 'sensor:101', 'rev': '4-4b71e9c4023a3b363082321590d1cf1b'}
+PUT /configs/101 409 Обновите ревизию документа
+POST /readings 200 {'reading': {'sensorId': 101, 'at': '2026-12-21T12:00:00Z', 'value': 35, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'NORMAL', 'threshold': None, 'triggered': False}, 'repeated': True, 'newIncidentId': None}
+POST /readings 200 {'reading': {'sensorId': 101, 'at': '2026-12-21T12:01:00Z', 'value': 38.5, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+POST /readings 200 {'reading': {'sensorId': 101, 'at': '2026-12-21T12:01:00Z', 'value': 38.5, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+POST /readings 409 {"timestamp":"2026-12-21T11:31:09.885+00:00","status":409,"error":"Conflict","message":"В эту миллисекунду уже записано другое значение","path":"/readings"}
+POST /readings 200 {'reading': {'sensorId': 101, 'at': '2026-12-21T12:02:00Z', 'value': 39, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+GET /readings?sensorId=101&from=2026-12-21T12:00:00Z&to=2026-12-21T12:03:00Z 200 [{'sensorId': 101, 'at': '2026-12-21T12:02:00Z', 'value': 39, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, {'sensorId': 101, 'at': '2026-12-21T12:01:00Z', 'value': 38.5, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, {'sensorId': 101, 'at': '2026-12-21T12:00:00Z', 'value': 35, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'NORMAL', 'threshold': None, 'triggered': False}]
+GET /incidents 200 11
+POST /incidents/13/resolve 409 {"timestamp":"2026-12-21T11:31:09.944+00:00","status":409,"error":"Conflict","message":"Проверьте оператора, инцидент и время закрытия","path":"/incidents/13/resolve"}
+POST /readings 200 {'reading': {'sensorId': 101, 'at': '2026-12-21T12:02:00Z', 'value': 39, 'rev': '2-6e9974f4dca60b816eeb41e396646d0f', 'rule': 'ABOVE', 'threshold': 35, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+POST /readings 404 {"timestamp":"2026-12-21T11:31:09.963+00:00","status":404,"error":"Not Found","message":"Датчик отсутствует или отключён","path":"/readings"}
+POST /readings 400 {"timestamp":"2026-12-21T11:31:09.977+00:00","status":400,"error":"Bad Request","message":"Допустимы только 0 и 1","path":"/readings"}
+POST /readings 200 {'reading': {'sensorId': 103, 'at': '2026-12-21T12:04:00Z', 'value': 1, 'rev': '1-a079c0653ddab1ac56904630e826ae37', 'rule': 'EQUAL', 'threshold': 1, 'triggered': True}, 'repeated': True, 'newIncidentId': None}
+DEMO OK

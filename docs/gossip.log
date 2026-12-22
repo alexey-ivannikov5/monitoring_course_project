@@ -1,0 +1,4 @@
+INFO  [GossipStage:1] 2026-12-21T11:17:33,097 Gossiper.java:1492 - InetAddress /127.0.0.2:7000 is now UP
+INFO  [GossipStage:1] 2026-12-21T11:17:47,882 Gossiper.java:1492 - InetAddress /127.0.0.3:7000 is now UP
+INFO  [GossipStage:1] 2026-12-21T11:20:41,639 Gossiper.java:1508 - InetAddress /127.0.0.3:7000 is now DOWN
+INFO  [GossipStage:1] 2026-12-21T11:21:07,588 Gossiper.java:1492 - InetAddress /127.0.0.3:7000 is now UP
