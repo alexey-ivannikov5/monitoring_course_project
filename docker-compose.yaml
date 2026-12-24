@@ -17,11 +17,13 @@ x-cass: &cass
     retries: 36
     start_period: 30s
   stop_grace_period: 90s
+
 x-couch-env: &couch-env
   COUCHDB_USER: admin
   COUCHDB_PASSWORD: monitoring-demo
   COUCHDB_ERLANG_COOKIE: monitoringLocalDemoCookie
   ERL_FLAGS: "+S 2:2"
+
 x-couch: &couch
   build: {context: ., dockerfile: Dockerfile.couch}
   healthcheck:
@@ -37,6 +39,8 @@ services:
       POSTGRES_DB: monitoring
       POSTGRES_USER: monitor
       POSTGRES_PASSWORD: local-demo-only
+    ports:
+      - "5432:5432"
     volumes:
       - pg:/var/lib/postgresql/data
       - ./postgres:/sql:ro
@@ -50,6 +54,8 @@ services:
 
   cass1:
     <<: *cass
+    ports:
+      - "9042:9042"
     volumes: ["cas1:/var/lib/cassandra"]
 
   cass2:
@@ -73,6 +79,8 @@ services:
     environment:
       <<: *couch-env
       NODENAME: couch1.local
+    ports:
+      - "5984:5984"
     volumes:
       - doc1:/opt/couchdb/data
 

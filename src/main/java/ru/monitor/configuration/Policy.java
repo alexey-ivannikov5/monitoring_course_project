@@ -1,22 +1,12 @@
-package ru.monitor;
+package ru.monitor.configuration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import org.springframework.web.server.ResponseStatusException;
+import static ru.monitor.validation.InputValidation.number;
+import static ru.monitor.validation.InputValidation.require;
 
-record Policy(String type, BigDecimal min, BigDecimal max, BigDecimal trigger) {
-    record Decision(String rule, BigDecimal threshold, boolean triggered) {}
-
-    static void require(boolean valid, String message) {
-        if (!valid) throw new ResponseStatusException(BAD_REQUEST, message);
-    }
-
-    static BigDecimal number(BigDecimal value) {
-        require(value != null && value.stripTrailingZeros().scale() <= 4
-                && value.abs().compareTo(new BigDecimal("100000000")) < 0, "Ожидается NUMERIC(12,4)");
-        return value;
-    }
+public record Policy(String type, BigDecimal min, BigDecimal max, BigDecimal trigger) {
+    public record Decision(String rule, BigDecimal threshold, boolean triggered) {}
 
     private static BigDecimal field(JsonNode object, String key) {
         if (!object.has(key)) return null;
@@ -24,7 +14,7 @@ record Policy(String type, BigDecimal min, BigDecimal max, BigDecimal trigger) {
         return number(object.get(key).decimalValue());
     }
 
-    static Policy parse(String type, JsonNode doc) {
+    public static Policy parse(String type, JsonNode doc) {
         require(doc != null && type.equals(doc.path("type").asText()), "Тип датчика не совпадает");
         var interval = doc.path("intervalSeconds");
         require(interval.isIntegralNumber() && interval.canConvertToInt() && interval.intValue()>0,
@@ -46,7 +36,7 @@ record Policy(String type, BigDecimal min, BigDecimal max, BigDecimal trigger) {
         return v.signum() == 0 || v.compareTo(BigDecimal.ONE) == 0;
     }
 
-    Decision apply(BigDecimal value) {
+    public Decision apply(BigDecimal value) {
         number(value);
         if (trigger != null) {
             require(binary(value), "Допустимы только 0 и 1");

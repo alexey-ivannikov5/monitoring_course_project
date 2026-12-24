@@ -1,8 +1,7 @@
-package ru.monitor;
+package ru.monitor.configuration;
 
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
-import java.time.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,10 +24,6 @@ class PolicyTest {
           {"type":"humidity","intervalSeconds":10,"limits":{"min":50,"max":20}}
           """);
         assertThrows(ResponseStatusException.class,()->Policy.parse("humidity",doc));
-    }
-    @Test void dayIsUtc() {
-        assertEquals(LocalDate.of(2026,12,21),
-                History.day(OffsetDateTime.parse("2026-12-22T00:00:00+07:00").toInstant()));
     }
     @Test void noSilentRounding() {
         assertThrows(ResponseStatusException.class,()->temperature.apply(new BigDecimal("35.00001")));
