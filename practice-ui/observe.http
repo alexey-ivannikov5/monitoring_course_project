@@ -1,0 +1,114 @@
+# Только GET. Запускай нужный блок по номеру R в инструкции.
+
+### R1 · Реестр на чистом стенде, до T-004
+GET http://127.0.0.1:8080/sensors
+Accept: */*
+
+> {%
+  client.test("R1 · Реестр на чистом стенде, до T-004", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.length === 7, "На исходном стенде должно быть 7 датчиков");
+  });
+%}
+
+### R2 · Правило датчика 101
+GET http://127.0.0.1:8080/configs/101
+Accept: */*
+
+> {%
+  client.test("R2 · Правило датчика 101", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b._id === "sensor:101" && b.limits.max === 35 && b.intervalSeconds === 10 && !!b._rev, "Проверь документ, порог, интервал и ревизию");
+  });
+%}
+
+### R3 · История за три минуты 21 декабря
+GET http://127.0.0.1:8080/readings?sensorId=101&from=2026-12-21T12:00:00Z&to=2026-12-21T12:03:00Z
+Accept: */*
+
+> {%
+  client.test("R3 · История за три минуты 21 декабря", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.length === 3 && b[0].value === 39 && b[1].value === 38.5 && b[2].value === 35, "Ожидаются 39, 38.5 и 35 в таком порядке");
+    client.assert(b[1].triggered === true && b[1].threshold === 35 && !!b[1].rev && b[2].triggered === false, "Проверь исходный порог и признак тревоги");
+  });
+%}
+
+### R4 · Все инциденты, включая закрытые
+GET http://127.0.0.1:8080/incidents
+Accept: */*
+
+> {%
+  client.test("R4 · Все инциденты, включая закрытые", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(Array.isArray(b), "Ожидался список обращений");
+  });
+%}
+
+### R5 · История влажности после восстановления
+GET http://127.0.0.1:8080/readings?sensorId=102&from=2026-12-21T12:10:00Z&to=2026-12-21T12:11:00Z
+Accept: */*
+
+> {%
+  client.test("R5 · История влажности после восстановления", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.length === 1 && b[0].value === 17 && b[0].threshold === 20 && b[0].triggered === true, "Нужна одна запись 17 % с исходным порогом 20 %");
+  });
+%}
+
+### R6 · Восстановленная конфигурация датчика 102
+GET http://127.0.0.1:8080/configs/102
+Accept: */*
+
+> {%
+  client.test("R6 · Восстановленная конфигурация датчика 102", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.limits.min === 20, "Нижняя граница не восстановлена");
+  });
+%}
+
+### R7 · Две даты UTC
+GET http://127.0.0.1:8080/readings?sensorId=101&from=2026-12-22T23:59:00Z&to=2026-12-23T00:04:00Z
+Accept: */*
+
+> {%
+  client.test("R7 · Две даты UTC", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.length === 30, "Ожидалось 30 значений");
+    client.assert(b.filter(x => x.at.slice(0,10) === "2026-12-22").length === 6 && b.filter(x => x.at.slice(0,10) === "2026-12-23").length === 24, "Проверь распределение 6 и 24");
+    client.assert(b[0].at.slice(0,19) === "2026-12-23T00:03:50" && b[29].at.slice(0,19) === "2026-12-22T23:59:00", "Границы не совпали");
+    client.assert(b.every((x,i) => i === 0 || Date.parse(b[i-1].at) - Date.parse(x.at) === 10000), "Ожидался шаг 10 секунд в обратном порядке");
+  });
+%}
+
+### R8 · Единственная активная карточка T-004
+GET http://127.0.0.1:8080/sensors
+Accept: */*
+
+> {%
+  client.test("R8 · Единственная активная карточка T-004", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.filter(x => x.serial_number === "T-004").length === 1 && b.some(x => x.serial_number === "T-004" && x.active === true), "Проверь регистрацию и активность T-004");
+    client.global.set("monT004", String(b.find(x => x.serial_number === "T-004").id));
+  });
+%}
+
+### R9 · Настройка нового датчика, сначала R8
+GET http://127.0.0.1:8080/configs/{{monT004}}
+Accept: */*
+
+> {%
+  client.test("R9 · Настройка нового датчика, сначала R8", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.type === "temperature" && b.limits.max === 35 && b._id === "sensor:" + client.global.get("monT004"), "Настройки не соответствуют T-004");
+  });
+%}

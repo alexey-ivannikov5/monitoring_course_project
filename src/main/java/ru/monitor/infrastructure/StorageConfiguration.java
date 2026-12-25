@@ -18,11 +18,13 @@ class StorageConfiguration {
     }
 
     @Bean
-    RestClient couch(@Value("${COUCH_URL:http://couch1.local:5984}") String url) {
+    RestClient couch(@Value("${COUCH_URL:http://couch1.local:5984}") String url,
+                     @Value("${COUCHDB_USER}") String user,
+                     @Value("${COUCHDB_PASSWORD}") String password) {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(3));
         factory.setReadTimeout(Duration.ofSeconds(5));
         return RestClient.builder().baseUrl(url).requestFactory(factory)
-            .defaultHeaders(h -> h.setBasicAuth("admin","monitoring-demo")).build();
+            .defaultHeaders(h -> h.setBasicAuth(user, password)).build();
     }
 }

@@ -7,9 +7,10 @@ from urllib.error import HTTPError, URLError
 root = Path(__file__).resolve().parents[1]
 url = os.getenv('COUCH_URL','http://couch1.local:5984')
 nodes = os.getenv('COUCH_NODES',','.join(f'couchdb@couch{i}.local' for i in range(1,4))).split(',')
-auth = base64.b64encode(b'admin:monitoring-demo').decode()
 
 def request(path, data=None, allowed=()):
+    credentials = f"{os.environ['COUCHDB_USER']}:{os.environ['COUCHDB_PASSWORD']}"
+    auth = base64.b64encode(credentials.encode()).decode()
     body = None if data is None else json.dumps(data).encode()
     req = Request(url+path, data=body, method='PUT' if body is not None else 'GET', headers={'Authorization':'Basic '+auth,'Content-Type':'application/json'})
     try:

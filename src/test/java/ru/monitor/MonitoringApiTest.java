@@ -15,7 +15,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = {"COUCHDB_USER=test", "COUCHDB_PASSWORD=test"})
 @AutoConfigureMockMvc
 class MonitoringApiTest {
     @Autowired MockMvc api;

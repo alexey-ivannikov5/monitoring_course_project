@@ -1,0 +1,329 @@
+# Шаг 07. Только изолированный учебный стенд, один проход по порядку.
+# Запускай блоки по одному. Перед C1 сверь monIncident из B2 и список B7.
+# Ответы 400, 404, 409 в обозначенных запросах предусмотрены сценарием.
+
+### A1 · Считать исходную ревизию
+GET http://127.0.0.1:8080/configs/101
+Accept: */*
+
+> {%
+  client.test("A1 · Считать исходную ревизию", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b._id === "sensor:101" && b.limits.max === 35 && b.intervalSeconds === 10 && !!b._rev, "Проверь документ, порог, интервал и ревизию");
+    client.global.set("monOldRev", String(b._rev));
+  });
+%}
+
+### A2 · Подтвердить настройки администратора
+PUT http://127.0.0.1:8080/configs/101
+Accept: */*
+Content-Type: application/json
+
+{
+  "_id": "sensor:101",
+  "_rev": "{{monOldRev}}",
+  "type": "temperature",
+  "intervalSeconds": 10,
+  "limits": {
+    "max": 35
+  }
+}
+
+> {%
+  client.test("A2 · Подтвердить настройки администратора", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.ok === true && !!b.rev && b.rev !== client.global.get("monOldRev"), "Ожидалась новая ревизия CouchDB");
+    client.global.set("monSavedRev", String(b.rev));
+  });
+%}
+
+### A3 · Устаревшая ревизия, ожидается 409
+PUT http://127.0.0.1:8080/configs/101
+Accept: */*
+Content-Type: application/json
+
+{
+  "_id": "sensor:101",
+  "_rev": "{{monOldRev}}",
+  "type": "temperature",
+  "intervalSeconds": 11,
+  "limits": {
+    "max": 35
+  }
+}
+
+> {%
+  client.test("A3 · Устаревшая ревизия, ожидается 409", function () {
+    client.assert(response.status === 409, "Ожидается HTTP 409, получен " + response.status);
+  });
+%}
+
+### A4 · Проверить интервал и новую ревизию
+GET http://127.0.0.1:8080/configs/101
+Accept: */*
+
+> {%
+  client.test("A4 · Проверить интервал и новую ревизию", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b._id === "sensor:101" && b.limits.max === 35 && b.intervalSeconds === 10 && !!b._rev, "Проверь документ, порог, интервал и ревизию");
+    client.assert(b._rev === client.global.get("monSavedRev"), "Ревизия изменилась после отклонённой правки");
+  });
+%}
+
+### B1 · 12:00 UTC, ровно 35 °C
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:00:00Z",
+  "value": 35
+}
+
+> {%
+  client.test("B1 · 12:00 UTC, ровно 35 °C", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(!b.repeated && !b.reading.triggered && b.newIncidentId == null, "На границе не должно быть тревоги");
+  });
+%}
+
+### B2 · 12:01 UTC, первое превышение
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:01:00Z",
+  "value": 38.5
+}
+
+> {%
+  client.test("B2 · 12:01 UTC, первое превышение", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.repeated === false && b.newIncidentId > 0 && b.reading.triggered && b.reading.threshold === 35, "Ожидался новый инцидент. Проверь чистоту стенда");
+    client.assert(b.reading.rev === client.global.get("monSavedRev"), "Ревизия в истории отличается от сохранённой");
+    client.global.set("monIncident", String(b.newIncidentId));
+  });
+%}
+
+### B3 · Повтор 38,5 °C в тот же момент
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:01:00Z",
+  "value": 38.5
+}
+
+> {%
+  client.test("B3 · Повтор 38,5 °C в тот же момент", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.repeated === true && b.newIncidentId == null && b.reading.value === 38.5, "Исходное значение должно сохраниться без дубля");
+  });
+%}
+
+### B4 · Другое значение за 12:01, ожидается 409
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:01:00Z",
+  "value": 40
+}
+
+> {%
+  client.test("B4 · Другое значение за 12:01, ожидается 409", function () {
+    client.assert(response.status === 409, "Ожидается HTTP 409, получен " + response.status);
+  });
+%}
+
+### B5 · 12:02 UTC, перегрев продолжается
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:02:00Z",
+  "value": 39
+}
+
+> {%
+  client.test("B5 · 12:02 UTC, перегрев продолжается", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(!b.repeated && b.reading.triggered && b.newIncidentId == null, "Второй открытый инцидент недопустим");
+  });
+%}
+
+### B6 · Проверить ряд до закрытия
+GET http://127.0.0.1:8080/readings?sensorId=101&from=2026-12-21T12:00:00Z&to=2026-12-21T12:03:00Z
+Accept: */*
+
+> {%
+  client.test("B6 · Проверить ряд до закрытия", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.length === 3 && b[0].value === 39 && b[1].value === 38.5 && b[2].value === 35, "Ожидаются 39, 38.5 и 35 в таком порядке");
+    client.assert(b[1].triggered === true && b[1].threshold === 35 && !!b[1].rev && b[2].triggered === false, "Проверь исходный порог и признак тревоги");
+  });
+%}
+
+### B7 · Проверить открытое обращение
+GET http://127.0.0.1:8080/incidents?openOnly=true
+Accept: */*
+
+> {%
+  client.test("B7 · Проверить открытое обращение", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.filter(x => x.sensor_id === 101).length === 1 && b.some(x => x.sensor_id === 101 && String(x.id) === client.global.get("monIncident") && x.config_rev === client.global.get("monSavedRev")), "Должно быть одно открытое обращение T-001 с тем же номером и ревизией");
+  });
+%}
+
+### C1 · Администратор не может закрыть, ожидается 409
+POST http://127.0.0.1:8080/incidents/{{monIncident}}/resolve
+Accept: */*
+Content-Type: application/json
+
+{
+  "operatorId": 1,
+  "at": "2026-12-21T12:05:00Z"
+}
+
+> {%
+  client.test("C1 · Администратор не может закрыть, ожидается 409", function () {
+    client.assert(response.status === 409, "Ожидается HTTP 409, получен " + response.status);
+  });
+%}
+
+### C2 · Оператор 2 закрывает в 12:05 UTC
+POST http://127.0.0.1:8080/incidents/{{monIncident}}/resolve
+Accept: */*
+Content-Type: application/json
+
+{
+  "operatorId": 2,
+  "at": "2026-12-21T12:05:00Z"
+}
+
+> {%
+  client.test("C2 · Оператор 2 закрывает в 12:05 UTC", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(String(b.resolved) === client.global.get("monIncident"), "Номер закрытого обращения отличается");
+  });
+%}
+
+### C3 · Повторное закрытие, ожидается 409
+POST http://127.0.0.1:8080/incidents/{{monIncident}}/resolve
+Accept: */*
+Content-Type: application/json
+
+{
+  "operatorId": 2,
+  "at": "2026-12-21T12:05:00Z"
+}
+
+> {%
+  client.test("C3 · Повторное закрытие, ожидается 409", function () {
+    client.assert(response.status === 409, "Ожидается HTTP 409, получен " + response.status);
+  });
+%}
+
+### C4 · Повтор 12:02 после закрытия
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 101,
+  "at": "2026-12-21T12:02:00Z",
+  "value": 39
+}
+
+> {%
+  client.test("C4 · Повтор 12:02 после закрытия", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.repeated && b.newIncidentId == null, "Старое событие не должно снова открыть инцидент");
+  });
+%}
+
+### C5 · Проверить состояние после закрытия
+GET http://127.0.0.1:8080/incidents
+Accept: */*
+
+> {%
+  client.test("C5 · Проверить состояние после закрытия", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(!b.some(x => x.sensor_id === 101 && x.resolved_at == null), "Осталось открытое обращение по датчику 101");
+    client.assert(b.some(x => String(x.id) === client.global.get("monIncident") && x.sensor_id === 101 && x.resolved_by === 2 && !!x.resolved_at), "Не найдено закрытие оператором 2");
+  });
+%}
+
+### D1 · Отключённый датчик, ожидается 404
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 107,
+  "at": "2026-12-21T12:03:00Z",
+  "value": 25
+}
+
+> {%
+  client.test("D1 · Отключённый датчик, ожидается 404", function () {
+    client.assert(response.status === 404, "Ожидается HTTP 404, получен " + response.status);
+  });
+%}
+
+### D2 · Недопустимый сигнал протечки, ожидается 400
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 103,
+  "at": "2026-12-21T12:03:00Z",
+  "value": 2
+}
+
+> {%
+  client.test("D2 · Недопустимый сигнал протечки, ожидается 400", function () {
+    client.assert(response.status === 400, "Ожидается HTTP 400, получен " + response.status);
+  });
+%}
+
+### D3 · Сигнал протечки, отдельный датчик 103
+POST http://127.0.0.1:8080/readings
+Accept: */*
+Content-Type: application/json
+
+{
+  "sensorId": 103,
+  "at": "2026-12-21T12:04:00Z",
+  "value": 1
+}
+
+> {%
+  client.test("D3 · Сигнал протечки, отдельный датчик 103", function () {
+    client.assert(response.status === 200, "Ожидается HTTP 200, получен " + response.status);
+    const b = response.body;
+    client.assert(b.reading.triggered && b.newIncidentId > 0, "Ожидается отдельная тревога по датчику 103");
+  });
+%}

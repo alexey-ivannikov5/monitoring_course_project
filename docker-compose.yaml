@@ -18,16 +18,19 @@ x-cass: &cass
     start_period: 30s
   stop_grace_period: 90s
 
-x-couch-env: &couch-env
+x-couch-credentials: &couch-credentials
   COUCHDB_USER: admin
-  COUCHDB_PASSWORD: monitoring-demo
+  COUCHDB_PASSWORD: "1234"
+
+x-couch-env: &couch-env
+  <<: *couch-credentials
   COUCHDB_ERLANG_COOKIE: monitoringLocalDemoCookie
   ERL_FLAGS: "+S 2:2"
 
 x-couch: &couch
   build: {context: ., dockerfile: Dockerfile.couch}
   healthcheck:
-    test: ["CMD-SHELL","curl -fsS -u admin:monitoring-demo http://localhost:5984/_up >/dev/null"]
+    test: ["CMD-SHELL", 'curl -fsS -u "$$COUCHDB_USER:$$COUCHDB_PASSWORD" http://localhost:5984/_up >/dev/null']
     interval: 5s
     timeout: 5s
     retries: 40
@@ -38,7 +41,7 @@ services:
     environment:
       POSTGRES_DB: monitoring
       POSTGRES_USER: monitor
-      POSTGRES_PASSWORD: local-demo-only
+      POSTGRES_PASSWORD: 1234
     ports:
       - "5432:5432"
     volumes:
@@ -111,6 +114,7 @@ services:
   couch-init:
     build: {context: ., dockerfile: Dockerfile.lab}
     command: ["python", "scripts/init.py", "couch"]
+    environment: *couch-credentials
     depends_on:
       couch1: {condition: service_healthy}
       couch2: {condition: service_healthy}
@@ -120,6 +124,7 @@ services:
     build: {context: ., dockerfile: Dockerfile.lab}
     command: ["python", "scripts/init.py", "cassandra"]
     environment:
+      <<: *couch-credentials
       API_URL: http://api:8080
     depends_on:
       cass3: {condition: service_healthy}
@@ -127,6 +132,7 @@ services:
 
   api:
     build: .
+    environment: *couch-credentials
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       lab: {condition: service_completed_successfully}
